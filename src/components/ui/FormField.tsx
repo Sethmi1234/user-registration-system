@@ -68,7 +68,7 @@ export function FormField({
           id={id}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={`peer block h-11 w-full rounded-none border-0 border-b-2 bg-transparent text-[15px] text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`peer block h-11 w-full rounded-none border-0 border-b-2 bg-transparent text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-[15px] ${
             leadingIcon ? "pl-7" : "pl-0"
           } ${hasTrailing ? "pr-10" : "pr-0"} ${getUnderlineClasses(error, isValid)} ${className}`}
           {...inputProps}

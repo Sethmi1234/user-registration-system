@@ -37,12 +37,12 @@ export function AuthSuccessCard({
         </span>
       </div>
 
-      <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
         {heading}
       </h1>
       <p className="mt-2 text-sm text-slate-500">{message}</p>
 
-      <div className="mx-auto mt-6 flex max-w-xs items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left">
+      <div className="mx-auto mt-6 flex w-full max-w-full items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left sm:max-w-xs">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-sky-500 shadow-xs ring-1 ring-slate-200">
           <MailIcon />
         </span>
