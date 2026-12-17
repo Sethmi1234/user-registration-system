@@ -162,8 +162,8 @@ export function SessionCountdown({
   });
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+    <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-6">
+      <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
         <div className="relative mx-auto h-24 w-24 shrink-0 sm:mx-0">
           <svg viewBox="0 0 96 96" className="h-24 w-24 -rotate-90">
             <circle
@@ -228,7 +228,7 @@ export function SessionCountdown({
               type="button"
               onClick={handleServerVerify}
               disabled={isVerifying}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:border-sky-300 hover:text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:border-sky-300 hover:text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/30 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:py-1.5"
             >
               {isVerifying ? (
                 <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />

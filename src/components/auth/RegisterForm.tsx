@@ -52,8 +52,8 @@ export function RegisterForm() {
 
   return (
     <div className="w-full">
-      <header className="mb-8">
-        <h1 className="text-4xl font-semibold tracking-tight text-slate-900">
+      <header className="mb-6 sm:mb-7 lg:mb-8">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
           Register
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -69,7 +69,7 @@ export function RegisterForm() {
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="space-y-5 lg:space-y-6">
         <FormField
           id="fullName"
           name="fullName"
@@ -105,7 +105,7 @@ export function RegisterForm() {
           isValid={isFieldValid("email")}
         />
 
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 lg:gap-6">
           <PasswordInput
             id="password"
             name="password"
