@@ -30,9 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (never commit real secrets)
+# env files (never commit any .env files or real secrets)
+.env
 .env*
-!.env.example
 
 # vercel
 .vercel
