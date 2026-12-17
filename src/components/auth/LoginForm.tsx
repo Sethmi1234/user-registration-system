@@ -61,8 +61,8 @@ export function LoginForm({ notice }: LoginFormProps) {
 
   return (
     <div className="w-full">
-      <header className="mb-8">
-        <h1 className="text-4xl font-semibold tracking-tight text-slate-900">
+      <header className="mb-6 sm:mb-7 lg:mb-8">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
           Sign in
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -84,7 +84,7 @@ export function LoginForm({ notice }: LoginFormProps) {
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="space-y-5 lg:space-y-6">
         <FormField
           id="email"
           name="email"
