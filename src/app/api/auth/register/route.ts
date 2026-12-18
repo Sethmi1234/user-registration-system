@@ -58,11 +58,14 @@ export async function POST(request: Request) {
     }
 
     const passwordHash = await hashPassword(password);
+    // Public registration always creates a least-privileged "staff" account.
     const user = await User.create({
       fullName,
       email,
       passwordHash,
-      role: "user",
+      role: "staff",
+      permissionGroupIds: [],
+      permissionOverrides: {},
     });
 
     return NextResponse.json(

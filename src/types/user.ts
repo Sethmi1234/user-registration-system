@@ -1,10 +1,31 @@
-import type { UserRole } from "@/models/User";
+import type {
+  PagePermissionsMap,
+  PermissionOverridesMap,
+  UserRole,
+} from "@/lib/permissions";
 
 export interface PublicUser {
   id: string;
   fullName: string;
   email: string;
   role: UserRole;
+}
+
+export interface ManagedUserDto extends PublicUser {
+  createdAt: string;
+  permissionGroupIds: string[];
+  permissionOverrides: PermissionOverridesMap;
+  effectivePermissions: PagePermissionsMap;
+}
+
+export interface PermissionGroupDto {
+  id: string;
+  name: string;
+  description: string;
+  permissions: PagePermissionsMap;
+  memberCount: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface SerializableUser {
