@@ -4,13 +4,10 @@ import { AccessDenied } from "@/components/dashboard/AccessDenied";
 import { SessionCountdown } from "@/components/dashboard/SessionCountdown";
 import {
   ArrowRightIcon,
-  CheckIcon,
-  ClockIcon,
   FileTextIcon,
   KeyIcon,
   LayoutGridIcon,
   SettingsIcon,
-  ShieldCheckIcon,
   UsersIcon,
 } from "@/components/ui/icons";
 import { requirePageView } from "@/lib/authorization";
@@ -18,7 +15,6 @@ import {
   getAccessiblePages,
   PAGE_DEFINITIONS,
   type PageKey,
-  PERMISSION_ACTIONS,
   ROLE_LABELS,
 } from "@/lib/permissions";
 import { serializeSessionInfo } from "@/lib/session";
@@ -27,39 +23,41 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Dashboard",
-  description: "Protected account overview with 30-second session and privileges.",
+  description: "Protected account overview with 30-second session and workspace access.",
 };
 
 const PAGE_STYLES: Record<
   PageKey,
-  { icon: typeof LayoutGridIcon; tile: string; chip: string }
+  { icon: typeof LayoutGridIcon; tile: string }
 > = {
   dashboard: {
     icon: LayoutGridIcon,
     tile: "bg-sky-50 text-sky-600 ring-sky-100",
-    chip: "bg-sky-50 text-sky-700",
   },
   users: {
     icon: UsersIcon,
     tile: "bg-blue-50 text-blue-600 ring-blue-100",
-    chip: "bg-blue-50 text-blue-700",
   },
   reports: {
     icon: FileTextIcon,
     tile: "bg-emerald-50 text-emerald-600 ring-emerald-100",
-    chip: "bg-emerald-50 text-emerald-700",
   },
   settings: {
     icon: SettingsIcon,
     tile: "bg-amber-50 text-amber-600 ring-amber-100",
-    chip: "bg-amber-50 text-amber-800",
   },
   permissions: {
     icon: KeyIcon,
     tile: "bg-violet-50 text-violet-600 ring-violet-100",
-    chip: "bg-violet-50 text-violet-700",
   },
 };
+
+function getWorkspaceGridClasses(count: number): string {
+  if (count === 2) return "grid gap-4 sm:grid-cols-2";
+  if (count === 3) return "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+  if (count >= 4) return "grid gap-4 sm:grid-cols-2 lg:grid-cols-4";
+  return "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+}
 
 function getInitials(fullName: string): string {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
@@ -79,13 +77,6 @@ export default async function DashboardPage() {
   );
   const totalPagesCount = PAGE_DEFINITIONS.length;
   const enabledPagesCount = accessibleSubPages.length + 1;
-  const activePermissionCount = PAGE_DEFINITIONS.reduce(
-    (count, page) =>
-      count +
-      PERMISSION_ACTIONS.filter((action) => permissions[page.key][action])
-        .length,
-    0
-  );
   const firstName = user.fullName.trim().split(/\s+/)[0] || "there";
 
   return (
@@ -137,18 +128,15 @@ export default async function DashboardPage() {
               </p>
             </div>
             <div className="rounded-xl bg-white/[0.08] px-3.5 py-2.5 ring-1 ring-white/10">
-              <p className="text-[11px] font-medium text-sky-200/80">
-                Permissions
-              </p>
-              <p className="mt-0.5 text-lg font-bold tabular-nums text-white sm:text-xl">
-                {activePermissionCount}
-                <span className="text-xs font-normal text-sky-200/70">/20</span>
+              <p className="text-[11px] font-medium text-sky-200/80">Role</p>
+              <p className="mt-0.5 truncate text-base font-bold text-white sm:text-lg">
+                {ROLE_LABELS[user.role]}
               </p>
             </div>
             <div className="rounded-xl bg-white/[0.08] px-3.5 py-2.5 ring-1 ring-white/10">
-              <p className="text-[11px] font-medium text-sky-200/80">Access</p>
-              <p className="mt-0.5 truncate text-base font-bold text-white sm:text-lg">
-                {ROLE_LABELS[user.role]}
+              <p className="text-[11px] font-medium text-sky-200/80">Session</p>
+              <p className="mt-0.5 text-base font-bold tabular-nums text-white sm:text-lg">
+                {info.durationSeconds}s fixed
               </p>
             </div>
           </div>
@@ -162,15 +150,15 @@ export default async function DashboardPage() {
         />
       </section>
 
-      {/* Row 2: Authorized Workspace Pages */}
-      <section className="space-y-3.5">
+      {/* Row 2: Authorized Workspace Pages (navigation only; CRUD lives inside each page) */}
+      <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
               Authorized Workspaces
             </h2>
             <p className="text-xs text-slate-500">
-              Only pages where your account holds View permission appear below.
+              Open any page available to your account to view or manage records.
             </p>
           </div>
           <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600">
@@ -195,13 +183,10 @@ export default async function DashboardPage() {
             </div>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={getWorkspaceGridClasses(accessibleSubPages.length)}>
             {accessibleSubPages.map((page) => {
               const style = PAGE_STYLES[page.key];
               const Icon = style.icon;
-              const actions = PERMISSION_ACTIONS.filter(
-                (action) => permissions[page.key][action]
-              );
 
               return (
                 <Link
@@ -210,127 +195,28 @@ export default async function DashboardPage() {
                   className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm shadow-slate-900/[0.02] transition-all hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md hover:shadow-sky-900/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-500/15"
                 >
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ${style.tile}`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <ArrowRightIcon className="h-4 w-4 text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-sky-600" />
-                    </div>
-                    <h3 className="mt-4 text-sm font-bold text-slate-900 group-hover:text-sky-700">
+                    <span
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ring-1 ${style.tile}`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <h3 className="mt-4 text-base font-bold text-slate-900 group-hover:text-sky-700">
                       {page.label}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
                       {page.description}
                     </p>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
-                    {actions.map((action) => (
-                      <span
-                        key={action}
-                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${style.chip}`}
-                      >
-                        {action}
-                      </span>
-                    ))}
+                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs font-semibold text-sky-600">
+                    <span>Open {page.label}</span>
+                    <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </div>
                 </Link>
               );
             })}
           </div>
         )}
-      </section>
-
-      {/* Row 3: Effective Permissions Matrix + Compact Security Strip */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm shadow-slate-900/[0.02]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 sm:px-6">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Effective Page Permissions
-            </h2>
-            <p className="text-xs text-slate-500">
-              Evaluated live on the server from your role, groups, and overrides.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
-            <ShieldCheckIcon className="h-3.5 w-3.5" />
-            Live enforcement
-          </span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <tr>
-                <th className="px-5 py-3 sm:px-6">Page</th>
-                {PERMISSION_ACTIONS.map((action) => (
-                  <th key={action} className="px-3 py-3 text-center">
-                    {action}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {PAGE_DEFINITIONS.map((page) => {
-                const Icon = PAGE_STYLES[page.key].icon;
-                return (
-                  <tr
-                    key={page.key}
-                    className="transition-colors hover:bg-slate-50/70"
-                  >
-                    <td className="px-5 py-3.5 sm:px-6">
-                      <div className="flex items-center gap-2.5">
-                        <Icon className="h-4 w-4 text-slate-400" />
-                        <span className="font-medium text-slate-800">
-                          {page.label}
-                        </span>
-                      </div>
-                    </td>
-                    {PERMISSION_ACTIONS.map((action) => {
-                      const isAllowed = permissions[page.key][action];
-                      return (
-                        <td key={action} className="px-3 py-3.5 text-center">
-                          {isAllowed ? (
-                            <span
-                              aria-label="Allowed"
-                              className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"
-                            >
-                              <CheckIcon className="h-3.5 w-3.5" />
-                            </span>
-                          ) : (
-                            <span
-                              aria-label="Not allowed"
-                              className="text-sm font-medium text-slate-300"
-                            >
-                              —
-                            </span>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-3 text-xs text-slate-500 sm:px-6">
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheckIcon className="h-3.5 w-3.5 text-sky-600" />
-            HttpOnly signed cookie
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <KeyIcon className="h-3.5 w-3.5 text-sky-600" />
-            Backend API permission checks
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <ClockIcon className="h-3.5 w-3.5 text-sky-600" />
-            Fixed 30s session expiration
-          </span>
-        </div>
       </section>
     </div>
   );
