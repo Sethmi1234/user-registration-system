@@ -108,6 +108,33 @@ test("Permission Groups union cleanly onto a Staff user", () => {
   );
 });
 
+test("Only Admin can access privilege management, even if a group or override grants it", () => {
+  const attemptedGrant = createEmptyPermissions();
+  attemptedGrant.permissions = {
+    view: true,
+    create: true,
+    edit: true,
+    delete: true,
+  };
+
+  const effective = resolveEffectivePermissions("staff", [attemptedGrant], {
+    permissions: { view: true, create: true, edit: true, delete: true },
+  });
+
+  assert.deepEqual(effective.permissions, {
+    view: false,
+    create: false,
+    edit: false,
+    delete: false,
+  });
+  assert.deepEqual(resolveEffectivePermissions("admin", [], {}).permissions, {
+    view: true,
+    create: true,
+    edit: true,
+    delete: true,
+  });
+});
+
 test("Individual overrides can grant specific actions and revoke role/group grants", () => {
   const reportsGroup = createEmptyPermissions();
   reportsGroup.reports = { view: true, create: true, edit: true, delete: false };
@@ -169,6 +196,18 @@ test("Admin retains permissions CRUD and dashboard view to prevent self-lockout"
 test("normalizePermissionsMap drops create/edit/delete when view is false", () => {
   const normalized = normalizePermissionsMap({
     reports: { view: false, create: true, edit: true, delete: true },
+  });
+  assert.deepEqual(normalized.reports, {
+    view: false,
+    create: false,
+    edit: false,
+    delete: false,
+  });
+});
+
+test("normalizePermissionsMap fails closed on malformed non-boolean values", () => {
+  const normalized = normalizePermissionsMap({
+    reports: { view: "true", create: 1, edit: true, delete: true },
   });
   assert.deepEqual(normalized.reports, {
     view: false,

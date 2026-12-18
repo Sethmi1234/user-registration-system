@@ -3,6 +3,7 @@ import type { NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-response";
 import {
   hasPermission,
+  isAdminRole,
   type PageKey,
   type PermissionAction,
 } from "@/lib/permissions";
@@ -66,6 +67,27 @@ export async function requireApiPermission(
   return authResult;
 }
 
+/** Permission administration APIs are restricted to the Admin role. */
+export async function requireAdminApiPermission(
+  action: PermissionAction
+): Promise<ApiAuthResult> {
+  const authResult = await requireApiPermission("permissions", action);
+  if (!authResult.ok) {
+    return authResult;
+  }
+
+  if (!isAdminRole(authResult.session.user.role)) {
+    const response = jsonError(
+      403,
+      "Access denied. Only an Admin can manage user privileges."
+    );
+    response.headers.set("Cache-Control", "no-store");
+    return { ok: false, response };
+  }
+
+  return authResult;
+}
+
 /**
  * Server Component page guard: redirects unauthenticated/expired visitors to
  * login and reports whether the active user holds `view` permission for `page`.
@@ -83,6 +105,8 @@ export async function requirePageView(page: PageKey): Promise<{
 
   return {
     session,
-    allowed: hasPermission(session.permissions, page, "view"),
+    allowed:
+      (page !== "permissions" || isAdminRole(session.user.role)) &&
+      hasPermission(session.permissions, page, "view"),
   };
 }

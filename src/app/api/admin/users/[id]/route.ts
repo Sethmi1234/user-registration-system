@@ -3,7 +3,7 @@ import {
   serializeManagedUserDto,
 } from "@/lib/admin-serializers";
 import { handleApiError, jsonError, parseJsonBody } from "@/lib/api-response";
-import { requireApiPermission } from "@/lib/authorization";
+import { requireAdminApiPermission } from "@/lib/authorization";
 import { connectToDatabase } from "@/lib/db";
 import {
   normalizeOverridesMap,
@@ -28,7 +28,7 @@ interface RouteContext {
  * Protected against privilege escalation and last-admin lockout.
  */
 export async function PATCH(request: Request, context: RouteContext) {
-  const auth = await requireApiPermission("permissions", "edit");
+  const auth = await requireAdminApiPermission("edit");
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
