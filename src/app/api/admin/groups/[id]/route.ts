@@ -4,7 +4,7 @@ import {
   serializeGroupDto,
 } from "@/lib/admin-serializers";
 import { handleApiError, jsonError, parseJsonBody } from "@/lib/api-response";
-import { requireApiPermission } from "@/lib/authorization";
+import { requireAdminApiPermission } from "@/lib/authorization";
 import { connectToDatabase } from "@/lib/db";
 import { normalizePermissionsMap } from "@/lib/permissions";
 import {
@@ -20,7 +20,7 @@ interface RouteContext {
 
 /** PATCH /api/admin/groups/[id] — Updates a permission group's details & CRUD matrix. */
 export async function PATCH(request: Request, context: RouteContext) {
-  const auth = await requireApiPermission("permissions", "edit");
+  const auth = await requireAdminApiPermission("edit");
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
@@ -89,7 +89,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
 /** DELETE /api/admin/groups/[id] — Deletes a group and unassigns it from all users. */
 export async function DELETE(_request: Request, context: RouteContext) {
-  const auth = await requireApiPermission("permissions", "delete");
+  const auth = await requireAdminApiPermission("delete");
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
