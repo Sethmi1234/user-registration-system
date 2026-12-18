@@ -1,13 +1,24 @@
-import mongoose, { Schema, type HydratedDocument, type Model } from "mongoose";
+import mongoose, {
+  Schema,
+  type HydratedDocument,
+  type Model,
+  type Types,
+} from "mongoose";
+import {
+  type PermissionOverridesMap,
+  USER_ROLES,
+  type UserRole,
+} from "@/lib/permissions";
 
-export const USER_ROLES = ["user", "admin"] as const;
-export type UserRole = (typeof USER_ROLES)[number];
+export { USER_ROLES, type UserRole };
 
 export interface IUser {
   fullName: string;
   email: string;
   passwordHash: string;
   role: UserRole;
+  permissionGroupIds: Types.ObjectId[];
+  permissionOverrides: PermissionOverridesMap;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -39,8 +50,16 @@ const userSchema = new Schema<IUser>(
     role: {
       type: String,
       enum: USER_ROLES,
-      default: "user",
+      default: "staff",
       required: true,
+    },
+    permissionGroupIds: {
+      type: [{ type: Schema.Types.ObjectId, ref: "PermissionGroup" }],
+      default: [],
+    },
+    permissionOverrides: {
+      type: Schema.Types.Mixed,
+      default: {},
     },
   },
   {

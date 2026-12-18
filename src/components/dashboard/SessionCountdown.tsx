@@ -1,13 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   ClockIcon,
   RefreshCwIcon,
   ShieldCheckIcon,
   SpinnerIcon,
 } from "@/components/ui/icons";
+import { useSessionExpiryTimer } from "@/hooks/useSessionExpiryTimer";
 
 interface SessionCountdownProps {
   expiresAtIso: string;
@@ -52,58 +52,15 @@ export function SessionCountdown({
   createdAtIso,
   durationSeconds,
 }: SessionCountdownProps) {
-  const router = useRouter();
+  const {
+    remainingMs,
+    remainingSeconds,
+    triggerExpired,
+    syncWithServerRemaining,
+  } = useSessionExpiryTimer({ expiresAtIso, serverNowIso, autoRedirect: true });
 
-  // Compute initial remaining time solely from server timestamps so SSR and
-  // initial client hydration match cleanly without calling Date.now() in render.
-  const initialRemainingMs = Math.max(
-    0,
-    new Date(expiresAtIso).getTime() - new Date(serverNowIso).getTime()
-  );
-
-  const [remainingMs, setRemainingMs] = useState(initialRemainingMs);
   const [isVerifying, setIsVerifying] = useState(false);
   const [verifyMessage, setVerifyMessage] = useState<string | null>(null);
-
-  const deadlineRef = useRef<number | null>(null);
-  const expiredTriggeredRef = useRef(false);
-
-  const handleExpired = useCallback(() => {
-    if (expiredTriggeredRef.current) return;
-    expiredTriggeredRef.current = true;
-
-    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-    router.replace("/login?expired=1");
-    router.refresh();
-  }, [router]);
-
-  useEffect(() => {
-    const startRemaining = Math.max(
-      0,
-      new Date(expiresAtIso).getTime() - new Date(serverNowIso).getTime()
-    );
-    deadlineRef.current = Date.now() + startRemaining;
-    expiredTriggeredRef.current = false;
-
-    function tick() {
-      if (deadlineRef.current === null) return;
-      const nextRemaining = Math.max(0, deadlineRef.current - Date.now());
-      setRemainingMs(nextRemaining);
-
-      if (nextRemaining <= 0) {
-        handleExpired();
-      }
-    }
-
-    tick();
-    const intervalId = window.setInterval(tick, 250);
-    document.addEventListener("visibilitychange", tick);
-
-    return () => {
-      window.clearInterval(intervalId);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, [expiresAtIso, serverNowIso, handleExpired]);
 
   async function handleServerVerify() {
     if (isVerifying) return;
@@ -113,7 +70,7 @@ export function SessionCountdown({
     try {
       const response = await fetch("/api/auth/session", { cache: "no-store" });
       if (!response.ok) {
-        handleExpired();
+        await triggerExpired();
         return;
       }
 
@@ -122,20 +79,8 @@ export function SessionCountdown({
       };
       const serverRemaining = data.session?.remainingMs;
       if (typeof serverRemaining === "number") {
-        // Re-sync to server remaining time without ever extending past original deadline.
-        const serverDeadline = Date.now() + Math.max(0, serverRemaining);
-        deadlineRef.current =
-          deadlineRef.current !== null
-            ? Math.min(deadlineRef.current, serverDeadline)
-            : serverDeadline;
-
-        const nextRemaining = Math.max(0, deadlineRef.current - Date.now());
-        setRemainingMs(nextRemaining);
-
-        if (nextRemaining <= 0) {
-          handleExpired();
-          return;
-        }
+        const nextRemaining = syncWithServerRemaining(serverRemaining);
+        if (nextRemaining <= 0) return;
 
         setVerifyMessage(
           `Server verified: ${Math.ceil(nextRemaining / 1000)}s remaining`
@@ -149,7 +94,6 @@ export function SessionCountdown({
   }
 
   const totalMs = durationSeconds * 1000;
-  const remainingSeconds = Math.ceil(remainingMs / 1000);
   const progress = Math.max(0, Math.min(1, remainingMs / totalMs));
   const strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
   const colors = getColorClasses(remainingSeconds);

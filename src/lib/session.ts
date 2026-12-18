@@ -4,6 +4,13 @@ import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import { getSessionSecret, isProduction } from "@/lib/env";
+import {
+  normalizeOverridesMap,
+  normalizePermissionsMap,
+  type PagePermissionsMap,
+  resolveEffectivePermissions,
+} from "@/lib/permissions";
+import PermissionGroup from "@/models/PermissionGroup";
 import Session from "@/models/Session";
 import User from "@/models/User";
 import { type PublicUser, toPublicUser } from "@/types/user";
@@ -15,6 +22,8 @@ export const SESSION_DURATION_MS = SESSION_DURATION_SECONDS * 1000;
 export interface ActiveSession {
   sessionId: string;
   user: PublicUser;
+  permissions: PagePermissionsMap;
+  permissionGroupIds: string[];
   createdAt: Date;
   expiresAt: Date;
 }
@@ -56,11 +65,13 @@ export async function createSession(user: PublicUser): Promise<CreatedSession> {
     expiresAt,
   });
 
+  // Use Math.ceil so JWT second precision never expires up to 999ms earlier than
+  // MongoDB's exact millisecond `expiresAt` timestamp.
   const token = await new SignJWT({ sid: sessionId, role: user.role })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
     .setIssuedAt(Math.floor(createdAt.getTime() / 1000))
-    .setExpirationTime(Math.floor(expiresAt.getTime() / 1000))
+    .setExpirationTime(Math.ceil(expiresAt.getTime() / 1000))
     .sign(getSessionSecret());
 
   return { sessionId, token, createdAt, expiresAt };
@@ -117,7 +128,8 @@ export async function hasSessionCookie(): Promise<boolean> {
 
 /**
  * Resolves and verifies the active session strictly on the server.
- * Checks both JWT signature/expiration and the non-expired MongoDB Session record.
+ * Always loads the user's current role, assigned groups, and overrides fresh
+ * from MongoDB so privilege changes take effect immediately.
  */
 export async function getCurrentSession(): Promise<ActiveSession | null> {
   const cookieStore = await cookies();
@@ -148,9 +160,30 @@ export async function getCurrentSession(): Promise<ActiveSession | null> {
     return null;
   }
 
+  const groupIds = Array.isArray(userDoc.permissionGroupIds)
+    ? userDoc.permissionGroupIds.map((id) => id.toString())
+    : [];
+
+  const groupDocs =
+    groupIds.length > 0
+      ? await PermissionGroup.find({ _id: { $in: groupIds } }).lean()
+      : [];
+
+  const groupPermissions = groupDocs.map((group) =>
+    normalizePermissionsMap(group.permissions)
+  );
+  const overrides = normalizeOverridesMap(userDoc.permissionOverrides);
+  const permissions = resolveEffectivePermissions(
+    userDoc.role,
+    groupPermissions,
+    overrides
+  );
+
   return {
     sessionId: sessionDoc.sessionId,
     user: toPublicUser(userDoc),
+    permissions,
+    permissionGroupIds: groupIds,
     createdAt: new Date(sessionDoc.createdAt),
     expiresAt: new Date(sessionDoc.expiresAt),
   };
