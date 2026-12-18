@@ -36,6 +36,7 @@ export async function GET() {
       {
         authenticated: true,
         user: session.user,
+        permissions: session.permissions,
         session: serializeSessionInfo(session),
       },
       {
