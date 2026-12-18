@@ -403,26 +403,32 @@ export function PermissionsAdminPanel({
     (editingGroupId === null && permissions.create);
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Permission Management
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-center justify-between gap-5 border-b border-slate-200 pb-6">
+        <div className="flex items-start gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-blue-700 text-white shadow-lg shadow-violet-500/20 ring-4 ring-violet-50">
+            <KeyIcon className="h-5 w-5" />
+          </span>
+          <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-700">Security controls</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">
+            Permission management
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
             Assign user roles, manage Permission Groups, and configure per-page
             View / Create / Edit / Delete privileges.
           </p>
+          </div>
         </div>
 
-        <div className="inline-flex rounded-xl bg-slate-100 p-1">
+        <div className="inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
           <button
             type="button"
             onClick={() => setActiveTab("users")}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all ${
               activeTab === "users"
-                ? "bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-gradient-to-r from-violet-600 to-blue-700 text-white shadow-md shadow-blue-900/15"
+                : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
             }`}
           >
             <UsersIcon className="h-4 w-4" />
@@ -433,8 +439,8 @@ export function PermissionsAdminPanel({
             onClick={() => setActiveTab("groups")}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all ${
               activeTab === "groups"
-                ? "bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-gradient-to-r from-violet-600 to-blue-700 text-white shadow-md shadow-blue-900/15"
+                : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
             }`}
           >
             <KeyIcon className="h-4 w-4" />
@@ -452,18 +458,18 @@ export function PermissionsAdminPanel({
           <span>Loading users and permission groups…</span>
         </div>
       ) : activeTab === "users" ? (
-        <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+        <div className="grid gap-5 xl:grid-cols-[300px_1fr]">
           {/* Left: Searchable User Selector */}
-          <aside className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5">
+          <aside className="space-y-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.025]">
             <input
               type="search"
               placeholder="Search users by name or email…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
+              className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10"
             />
 
-            <ul className="max-h-[460px] space-y-1.5 overflow-y-auto pr-0.5">
+            <ul className="max-h-[560px] space-y-2 overflow-y-auto pr-0.5">
               {filteredUsers.map((user) => {
                 const isSelected = user.id === selectedUserId;
                 return (
@@ -477,19 +483,19 @@ export function PermissionsAdminPanel({
                       }}
                       className={`w-full cursor-pointer rounded-xl border p-3 text-left transition-all ${
                         isSelected
-                          ? "border-sky-300 bg-white shadow-sm ring-2 ring-sky-500/15"
-                          : "border-transparent bg-white/60 hover:border-slate-200 hover:bg-white"
+                          ? "border-blue-300 bg-blue-50 shadow-sm ring-2 ring-blue-500/15"
+                          : "border-transparent bg-slate-50 hover:border-slate-200 hover:bg-white"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-sm font-semibold text-slate-900">
+                        <span className="truncate text-sm font-bold text-slate-950">
                           {user.fullName}
                         </span>
-                        <span className="shrink-0 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-700">
+                        <span className="shrink-0 rounded-full bg-blue-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-800 ring-1 ring-blue-100">
                           {ROLE_LABELS[user.role]}
                         </span>
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-slate-500">
+                      <p className="mt-1 truncate text-xs text-slate-600">
                         {user.email}
                       </p>
                       {user.permissionGroupIds.length > 0 ? (
@@ -507,7 +513,7 @@ export function PermissionsAdminPanel({
 
           {/* Right: Selected User Privileges Editor */}
           {selectedUser ? (
-            <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+            <div className="space-y-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.025] sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                 <div>
                   <h2 className="text-lg font-semibold text-slate-900">
@@ -618,9 +624,9 @@ export function PermissionsAdminPanel({
                   ) : null}
                 </div>
 
-                <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
                   <table className="w-full min-w-[520px] text-left text-sm">
-                    <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-700">
                       <tr>
                         <th className="px-4 py-3">Page</th>
                         {PERMISSION_ACTIONS.map((action) => (
@@ -729,7 +735,7 @@ export function PermissionsAdminPanel({
         <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
           {/* Left: Existing Permission Groups */}
           <div className="space-y-3">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-bold text-slate-950">
               Configured Permission Groups
             </h2>
 
@@ -743,7 +749,7 @@ export function PermissionsAdminPanel({
                 return (
                   <div
                     key={group.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-4"
+                    className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.025]"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
@@ -815,7 +821,7 @@ export function PermissionsAdminPanel({
           {canShowGroupForm ? (
             <form
               onSubmit={handleSaveGroup}
-              className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-6"
+              className="space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.025] sm:p-6"
             >
               <div className="flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
@@ -855,7 +861,7 @@ export function PermissionsAdminPanel({
 
               <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
                 <table className="w-full min-w-[440px] text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-700">
                     <tr>
                       <th className="px-4 py-2.5">Page</th>
                       {PERMISSION_ACTIONS.map((action) => (
