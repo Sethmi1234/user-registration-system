@@ -4,7 +4,7 @@ import {
   serializeGroupDto,
 } from "@/lib/admin-serializers";
 import { handleApiError, jsonError, parseJsonBody } from "@/lib/api-response";
-import { requireApiPermission } from "@/lib/authorization";
+import { requireAdminApiPermission } from "@/lib/authorization";
 import { connectToDatabase } from "@/lib/db";
 import { normalizePermissionsMap } from "@/lib/permissions";
 import { permissionGroupSchema } from "@/lib/validations/permissions";
@@ -13,7 +13,7 @@ import User from "@/models/User";
 
 /** GET /api/admin/groups — Lists all permission groups with member counts. */
 export async function GET() {
-  const auth = await requireApiPermission("permissions", "view");
+  const auth = await requireAdminApiPermission("view");
   if (!auth.ok) return auth.response;
 
   try {
@@ -50,7 +50,7 @@ export async function GET() {
 
 /** POST /api/admin/groups — Creates a new reusable permission group. */
 export async function POST(request: Request) {
-  const auth = await requireApiPermission("permissions", "create");
+  const auth = await requireAdminApiPermission("create");
   if (!auth.ok) return auth.response;
 
   const bodyResult = await parseJsonBody(request);

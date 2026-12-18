@@ -1,6 +1,10 @@
 export const USER_ROLES = ["admin", "manager", "staff", "user"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
+export function isAdminRole(role: UserRole): role is "admin" {
+  return role === "admin";
+}
+
 export const ASSIGNABLE_ROLES = ["admin", "manager", "staff"] as const;
 export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
 
@@ -140,12 +144,14 @@ export function normalizePermissionsMap(raw: unknown): PagePermissionsMap {
     const pageRaw = raw[page];
     if (!isRecord(pageRaw)) continue;
 
-    const view = Boolean(pageRaw.view);
+    // Permission data is security-sensitive: only an explicit boolean `true`
+    // grants access. Malformed legacy values must fail closed.
+    const view = pageRaw.view === true;
     result[page] = {
       view,
-      create: view && Boolean(pageRaw.create),
-      edit: view && Boolean(pageRaw.edit),
-      delete: view && Boolean(pageRaw.delete),
+      create: view && pageRaw.create === true,
+      edit: view && pageRaw.edit === true,
+      delete: view && pageRaw.delete === true,
     };
   }
 
@@ -225,6 +231,10 @@ export function resolveEffectivePermissions(
   if (role === "admin") {
     effective.dashboard.view = true;
     effective.permissions = createFullCrud();
+  } else {
+    // Permission administration is reserved to Admin accounts, even if a
+    // group or stale override contains grants for this page.
+    effective.permissions = createEmptyCrud();
   }
 
   return effective;

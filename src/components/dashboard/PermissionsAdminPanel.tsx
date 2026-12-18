@@ -208,9 +208,9 @@ export function PermissionsAdminPanel({
   );
 
   const canModifySelectedUser =
+    currentUserRole === "admin" &&
     permissions.edit &&
-    selectedUser !== null &&
-    !(selectedUser.role === "admin" && currentUserRole !== "admin");
+    selectedUser !== null;
 
   function toggleUserGroup(groupId: string) {
     setDraftGroupIds((prev) =>
@@ -655,6 +655,8 @@ export function PermissionsAdminPanel({
                               draftRole === "admin" &&
                               (page.key === "permissions" ||
                                 (page.key === "dashboard" && action === "view"));
+                            const lockedNonAdminPermissions =
+                              draftRole !== "admin" && page.key === "permissions";
 
                             return (
                               <td
@@ -665,7 +667,9 @@ export function PermissionsAdminPanel({
                                   <button
                                     type="button"
                                     disabled={
-                                      !canModifySelectedUser || lockedAdminCell
+                                      !canModifySelectedUser ||
+                                      lockedAdminCell ||
+                                      lockedNonAdminPermissions
                                     }
                                     aria-label={`${page.label} ${action}`}
                                     aria-pressed={checked}
@@ -866,6 +870,11 @@ export function PermissionsAdminPanel({
                       <tr key={page.key}>
                         <td className="px-4 py-2.5 font-medium text-slate-800">
                           {page.label}
+                          {page.key === "permissions" ? (
+                            <span className="ml-2 text-[10px] font-normal text-slate-400">
+                              Admin only
+                            </span>
+                          ) : null}
                         </td>
                         {PERMISSION_ACTIONS.map((action) => {
                           const checked = groupPermissions[page.key][action];
@@ -878,10 +887,11 @@ export function PermissionsAdminPanel({
                                 type="checkbox"
                                 aria-label={`${page.label} ${action}`}
                                 checked={checked}
+                                disabled={page.key === "permissions"}
                                 onChange={() =>
                                   toggleGroupPermission(page.key, action)
                                 }
-                                className="h-4 w-4 cursor-pointer rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                                className="h-4 w-4 cursor-pointer rounded border-slate-300 text-sky-600 focus:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-40"
                               />
                             </td>
                           );

@@ -4,7 +4,7 @@ import {
   serializeManagedUserDto,
 } from "@/lib/admin-serializers";
 import { handleApiError } from "@/lib/api-response";
-import { requireApiPermission } from "@/lib/authorization";
+import { requireAdminApiPermission } from "@/lib/authorization";
 import { connectToDatabase } from "@/lib/db";
 import { normalizePermissionsMap, type PagePermissionsMap } from "@/lib/permissions";
 import PermissionGroup from "@/models/PermissionGroup";
@@ -12,7 +12,7 @@ import User from "@/models/User";
 
 /** GET /api/admin/users — Lists all users with their effective permissions & groups. */
 export async function GET() {
-  const auth = await requireApiPermission("permissions", "view");
+  const auth = await requireAdminApiPermission("view");
   if (!auth.ok) return auth.response;
 
   try {
