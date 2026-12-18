@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { EditIcon, PlusIcon, SpinnerIcon, TrashIcon } from "@/components/ui/icons";
+import { EditIcon, PlusIcon, SettingsIcon, SpinnerIcon, TrashIcon } from "@/components/ui/icons";
 import type { PageCrudPermissions } from "@/lib/permissions";
 import { workspaceFetch } from "@/lib/workspace-fetch";
 
@@ -142,26 +142,32 @@ export function SettingsWorkspace({
   }
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
+        <div className="flex items-start gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-700 text-white shadow-lg shadow-indigo-500/20 ring-4 ring-indigo-50">
+            <SettingsIcon className="h-5 w-5" />
+          </span>
+          <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-700">Workspace configuration</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">
             Settings
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
             Application configuration parameters protected by page-level CRUD
             rules.
           </p>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold uppercase tracking-wide">
+        <div className="flex flex-wrap gap-1.5 text-[10px] font-bold uppercase tracking-wide">
           {(["view", "create", "edit", "delete"] as const).map((action) => (
             <span
               key={action}
               className={`rounded-full px-2.5 py-0.5 ${
                 permissions[action]
-                  ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
-                  : "bg-slate-100 text-slate-400"
+                ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"
+                  : "bg-slate-100 text-slate-600 ring-1 ring-slate-200"
               }`}
             >
               {action}
@@ -176,12 +182,13 @@ export function SettingsWorkspace({
       {permissions.create ? (
         <form
           onSubmit={handleCreate}
-          className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5"
+          className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.025] sm:p-6"
         >
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <PlusIcon className="h-4 w-4 text-sky-600" />
-            Add Setting
+          <h2 className="mb-1 flex items-center gap-2 text-base font-bold text-slate-950">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><PlusIcon className="h-4 w-4" /></span>
+            Add a configuration value
           </h2>
+          <p className="mb-4 ml-11 text-sm text-slate-600">Values are stored securely and changes are recorded with the editor’s account.</p>
           <div className="grid gap-3 sm:grid-cols-3">
             <input
               type="text"
@@ -189,7 +196,7 @@ export function SettingsWorkspace({
               placeholder="Key (e.g. app.maintenance)"
               value={key}
               onChange={(e) => setKey(e.target.value)}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
+              className="h-11 rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm font-medium text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
             />
             <input
               type="text"
@@ -197,14 +204,14 @@ export function SettingsWorkspace({
               placeholder="Value"
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
+              className="h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
             />
             <input
               type="text"
               placeholder="Description (optional)"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
+              className="h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
             />
           </div>
           <div className="mt-3 sm:w-44">
@@ -215,7 +222,14 @@ export function SettingsWorkspace({
         </form>
       ) : null}
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+      <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-sm shadow-slate-900/[0.025]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
+          <div>
+            <h2 className="text-base font-bold text-slate-950">Configuration values</h2>
+            <p className="mt-0.5 text-xs text-slate-600">Current application-wide settings</p>
+          </div>
+          <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">{settings.length} values</span>
+        </div>
         {isLoading ? (
           <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500">
             <SpinnerIcon />
@@ -227,7 +241,7 @@ export function SettingsWorkspace({
           </p>
         ) : (
           <table className="w-full min-w-[600px] text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-700">
               <tr>
                 <th className="px-4 py-3">Key</th>
                 <th className="px-4 py-3">Value</th>
@@ -243,11 +257,11 @@ export function SettingsWorkspace({
                 const isBusy = busyId === setting.id;
 
                 return (
-                  <tr key={setting.id} className="hover:bg-slate-50/60">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
+                  <tr key={setting.id} className="transition-colors hover:bg-indigo-50/30">
+                    <td className="px-5 py-4 font-mono text-xs font-bold text-slate-950 sm:px-6">
                       {setting.key}
                     </td>
-                    <td className="px-4 py-3 text-slate-700">
+                    <td className="px-5 py-4 font-medium text-slate-800 sm:px-6">
                       {isEditing ? (
                         <input
                           type="text"
@@ -259,7 +273,7 @@ export function SettingsWorkspace({
                         setting.value
                       )}
                     </td>
-                    <td className="px-4 py-3 text-slate-500">
+                    <td className="px-5 py-4 text-slate-700 sm:px-6">
                       {isEditing ? (
                         <input
                           type="text"
@@ -272,7 +286,7 @@ export function SettingsWorkspace({
                       )}
                     </td>
                     {(permissions.edit || permissions.delete) ? (
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-5 py-4 text-right sm:px-6">
                         <div className="inline-flex items-center gap-2">
                           {permissions.edit ? (
                             isEditing ? (

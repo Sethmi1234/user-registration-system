@@ -106,7 +106,8 @@ export function SessionCountdown({
   });
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-6">
+    <div className="relative overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-white to-sky-50 p-4 shadow-sm shadow-blue-900/[0.03] sm:p-6">
+      <div aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-sky-400 to-blue-700" />
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
         <div className="relative mx-auto h-24 w-24 shrink-0 sm:mx-0">
           <svg viewBox="0 0 96 96" className="h-24 w-24 -rotate-90">
@@ -143,6 +144,10 @@ export function SessionCountdown({
         </div>
 
         <div className="min-w-0 flex-1 space-y-2 text-center sm:text-left">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-700">Session security</p>
+            <h2 className="mt-0.5 text-lg font-bold tracking-tight text-slate-950">Your active session</h2>
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${colors.badge}`}
@@ -156,7 +161,7 @@ export function SessionCountdown({
             </span>
           </div>
 
-          <p className="text-sm text-slate-600">
+          <p className="text-sm leading-relaxed text-slate-700">
             Session started at{" "}
             <span
               suppressHydrationWarning

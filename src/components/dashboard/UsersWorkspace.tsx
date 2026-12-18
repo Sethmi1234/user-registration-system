@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { EditIcon, PlusIcon, SpinnerIcon, TrashIcon } from "@/components/ui/icons";
+import { EditIcon, PlusIcon, SpinnerIcon, TrashIcon, UsersIcon } from "@/components/ui/icons";
 import {
   type PageCrudPermissions,
   ROLE_LABELS,
@@ -146,26 +146,32 @@ export function UsersWorkspace({
   }
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Users
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
+        <div className="flex items-start gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-lg shadow-blue-500/20 ring-4 ring-blue-50">
+            <UsersIcon className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-700">People & access</p>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">
+            User directory
+            </h1>
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
             Manage staff directory accounts. Controls reflect your page-level
             CRUD permissions.
-          </p>
+            </p>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold uppercase tracking-wide">
+        <div className="flex flex-wrap gap-1.5 text-[10px] font-bold uppercase tracking-wide">
           {(["view", "create", "edit", "delete"] as const).map((action) => (
             <span
               key={action}
-              className={`rounded-full px-2.5 py-0.5 ${
+              className={`rounded-full px-2.5 py-1 ${
                 permissions[action]
-                  ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
-                  : "bg-slate-100 text-slate-400"
+                  ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"
+                  : "bg-slate-100 text-slate-600 ring-1 ring-slate-200"
               }`}
             >
               {action}
@@ -180,39 +186,32 @@ export function UsersWorkspace({
       {permissions.create ? (
         <form
           onSubmit={handleCreate}
-          className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5"
+          className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[0.025] sm:p-6"
         >
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <PlusIcon className="h-4 w-4 text-sky-600" />
-            Add Staff User
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <input
-              type="text"
-              required
-              placeholder="Full name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
-            />
-            <input
-              type="email"
-              required
-              placeholder="Email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
-            />
-            <input
-              type="password"
-              required
-              placeholder="Strong password (8+ chars)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
-            />
+          <div className="mb-5 flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
+              <PlusIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-bold text-slate-950">Add a team member</h2>
+              <p className="mt-1 text-sm text-slate-600">New accounts start with the Staff role. You can assign access from Permissions.</p>
+            </div>
           </div>
-          <div className="mt-3 sm:w-48">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <label className="space-y-1.5 text-xs font-semibold text-slate-700">
+              Full name
+              <input type="text" required placeholder="e.g. Alex Morgan" value={fullName} onChange={(e) => setFullName(e.target.value)} className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+            </label>
+            <label className="space-y-1.5 text-xs font-semibold text-slate-700">
+              Work email
+              <input type="email" required placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+            </label>
+            <label className="space-y-1.5 text-xs font-semibold text-slate-700">
+              Temporary password
+              <input type="password" required autoComplete="new-password" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+            </label>
+          </div>
+          <div className="mt-5 sm:w-56">
             <Button type="submit" isLoading={isCreating} loadingText="Creating…">
               Create Staff User
             </Button>
@@ -220,7 +219,14 @@ export function UsersWorkspace({
         </form>
       ) : null}
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+      <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-sm shadow-slate-900/[0.025]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
+          <div>
+            <h2 className="text-base font-bold text-slate-950">Team accounts</h2>
+            <p className="mt-0.5 text-xs text-slate-600">People with access to this workspace</p>
+          </div>
+          <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">{users.length} accounts</span>
+        </div>
         {isLoading ? (
           <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500">
             <SpinnerIcon />
@@ -232,7 +238,7 @@ export function UsersWorkspace({
           </p>
         ) : (
           <table className="w-full min-w-[600px] text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-700">
               <tr>
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Email</th>
@@ -250,8 +256,8 @@ export function UsersWorkspace({
                 const isAdmin = user.role === "admin";
 
                 return (
-                  <tr key={user.id} className="hover:bg-slate-50/60">
-                    <td className="px-4 py-3 font-medium text-slate-900">
+                  <tr key={user.id} className="transition-colors hover:bg-blue-50/40">
+                    <td className="px-5 py-4 font-semibold text-slate-950 sm:px-6">
                       {isEditing ? (
                         <input
                           type="text"
@@ -270,14 +276,20 @@ export function UsersWorkspace({
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-slate-600">{user.email}</td>
-                    <td className="px-4 py-3">
-                      <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-sky-700">
+                    <td className="px-5 py-4 text-sm text-slate-700 sm:px-6">{user.email}</td>
+                    <td className="px-5 py-4 sm:px-6">
+                      <span className={"rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ring-1 " + (
+                        user.role === "admin"
+                          ? "bg-violet-50 text-violet-800 ring-violet-200"
+                          : user.role === "manager"
+                            ? "bg-blue-50 text-blue-800 ring-blue-200"
+                            : "bg-slate-100 text-slate-700 ring-slate-200"
+                      )}>
                         {ROLE_LABELS[user.role]}
                       </span>
                     </td>
                     {(permissions.edit || permissions.delete) ? (
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-5 py-4 text-right sm:px-6">
                         <div className="inline-flex items-center gap-2">
                           {permissions.edit ? (
                             isEditing ? (

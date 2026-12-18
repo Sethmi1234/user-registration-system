@@ -13,9 +13,9 @@ export interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 function getUnderlineClasses(error?: string, isValid?: boolean) {
-  if (error) return "border-red-300 focus:border-red-500";
-  if (isValid) return "border-emerald-400 focus:border-emerald-500";
-  return "border-slate-200 hover:border-slate-300 focus:border-sky-500";
+  if (error) return "border-red-300 bg-red-50/30 focus:border-red-500 focus:ring-red-500/10";
+  if (isValid) return "border-emerald-400 bg-emerald-50/20 focus:border-emerald-500 focus:ring-emerald-500/10";
+  return "border-slate-300 bg-slate-50 hover:border-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10";
 }
 
 function getIconClasses(error?: string, isValid?: boolean) {
@@ -25,7 +25,7 @@ function getIconClasses(error?: string, isValid?: boolean) {
 }
 
 /**
- * Accessible labelled input with a minimal underline style.
+ * Accessible labelled input with a high-contrast, full-border style.
  * Wires up aria-invalid / aria-describedby so screen readers
  * announce validation errors.
  */
@@ -50,7 +50,7 @@ export function FormField({
     <div className="space-y-1">
       <label
         htmlFor={id}
-        className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500"
+        className="block text-xs font-bold text-slate-700"
       >
         {label}
       </label>
@@ -68,19 +68,11 @@ export function FormField({
           id={id}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={`peer block h-11 w-full rounded-none border-0 border-b-2 bg-transparent text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-[15px] ${
-            leadingIcon ? "pl-7" : "pl-0"
-          } ${hasTrailing ? "pr-10" : "pr-0"} ${getUnderlineClasses(error, isValid)} ${className}`}
+          className={`peer block h-12 w-full rounded-xl border-2 text-sm font-medium text-slate-950 placeholder:font-normal placeholder:text-slate-500 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-[15px] ${
+            leadingIcon ? "pl-10" : "pl-3.5"
+          } ${hasTrailing ? "pr-10" : "pr-3.5"} ${getUnderlineClasses(error, isValid)} ${className}`}
           {...inputProps}
         />
-
-        {/* Animated accent line that grows from the centre on focus */}
-        {!error ? (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-0.5 w-0 bg-gradient-to-r from-sky-400 to-blue-600 transition-all duration-300 peer-focus:w-full"
-          />
-        ) : null}
 
         {trailingElement ? (
           <div className="absolute inset-y-0 right-0 flex items-center">
