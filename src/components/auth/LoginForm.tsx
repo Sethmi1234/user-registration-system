@@ -84,13 +84,13 @@ export function LoginForm({ notice }: LoginFormProps) {
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-5 lg:space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <FormField
           id="email"
           name="email"
           type="email"
-          label="Email"
-          placeholder="Enter your email"
+          label="Email address"
+          placeholder="name@example.com"
           autoComplete="email"
           inputMode="email"
           required
@@ -107,7 +107,7 @@ export function LoginForm({ notice }: LoginFormProps) {
           id="password"
           name="password"
           label="Password"
-          placeholder="••••••••"
+          placeholder="Enter your password"
           autoComplete="current-password"
           required
           disabled={isSubmitting}

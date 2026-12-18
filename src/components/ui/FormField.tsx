@@ -12,22 +12,25 @@ export interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   trailingElement?: ReactNode;
 }
 
-function getUnderlineClasses(error?: string, isValid?: boolean) {
-  if (error) return "border-red-300 bg-red-50/30 focus:border-red-500 focus:ring-red-500/10";
-  if (isValid) return "border-emerald-400 bg-emerald-50/20 focus:border-emerald-500 focus:ring-emerald-500/10";
-  return "border-slate-300 bg-slate-50 hover:border-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10";
+function getInputStateClasses(error?: string, isValid?: boolean) {
+  if (error) {
+    return "border-red-300 bg-red-50/40 focus:border-red-500 focus:bg-white focus:ring-red-500/15";
+  }
+  if (isValid) {
+    return "border-emerald-300 bg-emerald-50/20 focus:border-emerald-500 focus:bg-white focus:ring-emerald-500/15";
+  }
+  return "border-slate-300/90 bg-slate-50/70 hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:ring-sky-500/15";
 }
 
 function getIconClasses(error?: string, isValid?: boolean) {
-  if (error) return "text-red-400";
-  if (isValid) return "text-emerald-500";
-  return "text-slate-400 group-focus-within:text-sky-500";
+  if (error) return "text-red-500";
+  if (isValid) return "text-emerald-600";
+  return "text-slate-400 group-focus-within:text-sky-600";
 }
 
 /**
- * Accessible labelled input with a high-contrast, full-border style.
- * Wires up aria-invalid / aria-describedby so screen readers
- * announce validation errors.
+ * Accessible labelled input with properly padded leading icon, placeholder,
+ * and trailing controls (password visibility toggle or valid check).
  */
 export function FormField({
   id,
@@ -47,18 +50,18 @@ export function FormField({
   const hasTrailing = Boolean(trailingElement) || showValidCheck;
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <label
         htmlFor={id}
-        className="block text-xs font-bold text-slate-700"
+        className="block text-xs font-semibold tracking-wide text-slate-700"
       >
         {label}
       </label>
 
-      <div className="group relative">
+      <div className="group relative flex items-center">
         {leadingIcon ? (
           <span
-            className={`pointer-events-none absolute inset-y-0 left-0 flex items-center transition-colors ${getIconClasses(error, isValid)}`}
+            className={`pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 transition-colors ${getIconClasses(error, isValid)}`}
           >
             {leadingIcon}
           </span>
@@ -68,20 +71,20 @@ export function FormField({
           id={id}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={`peer block h-12 w-full rounded-xl border-2 text-sm font-medium text-slate-950 placeholder:font-normal placeholder:text-slate-500 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-[15px] ${
-            leadingIcon ? "pl-10" : "pl-3.5"
-          } ${hasTrailing ? "pr-10" : "pr-3.5"} ${getUnderlineClasses(error, isValid)} ${className}`}
+          className={`block h-11 w-full rounded-xl border text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-all focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm ${
+            leadingIcon ? "pl-11" : "pl-3.5"
+          } ${hasTrailing ? "pr-12" : "pr-3.5"} ${getInputStateClasses(error, isValid)} ${className}`}
           {...inputProps}
         />
 
         {trailingElement ? (
-          <div className="absolute inset-y-0 right-0 flex items-center">
+          <div className="absolute inset-y-0 right-0 flex items-center pr-1.5">
             {trailingElement}
           </div>
         ) : null}
 
         {showValidCheck ? (
-          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center">
+          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5">
             <span className="flex h-5 w-5 animate-scale-in items-center justify-center rounded-full bg-emerald-500 text-white">
               <CheckIcon className="h-3 w-3" />
             </span>
@@ -90,11 +93,11 @@ export function FormField({
       </div>
 
       {error ? (
-        <p id={errorId} role="alert" className="pt-0.5 text-xs font-medium text-red-600">
+        <p id={errorId} role="alert" className="text-xs font-medium text-red-600">
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId} className="pt-0.5 text-xs text-slate-500">
+        <p id={hintId} className="text-xs text-slate-500">
           {hint}
         </p>
       ) : null}

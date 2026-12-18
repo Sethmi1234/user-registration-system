@@ -69,7 +69,7 @@ export function RegisterForm() {
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-5 lg:space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <FormField
           id="fullName"
           name="fullName"
@@ -91,8 +91,8 @@ export function RegisterForm() {
           id="email"
           name="email"
           type="email"
-          label="Email"
-          placeholder="Enter your email"
+          label="Email address"
+          placeholder="name@example.com"
           autoComplete="email"
           inputMode="email"
           required
@@ -105,37 +105,35 @@ export function RegisterForm() {
           isValid={isFieldValid("email")}
         />
 
-        <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 lg:gap-6">
-          <PasswordInput
-            id="password"
-            name="password"
-            label="Password"
-            placeholder="••••••••"
-            autoComplete="new-password"
-            required
-            disabled={isSubmitting}
-            value={values.password}
-            onChange={handleChange("password")}
-            onBlur={handleBlur("password")}
-            error={fieldErrors.password}
-            isValid={isFieldValid("password")}
-          />
+        <PasswordInput
+          id="password"
+          name="password"
+          label="Password"
+          placeholder="Create a strong password"
+          autoComplete="new-password"
+          required
+          disabled={isSubmitting}
+          value={values.password}
+          onChange={handleChange("password")}
+          onBlur={handleBlur("password")}
+          error={fieldErrors.password}
+          isValid={isFieldValid("password")}
+        />
 
-          <PasswordInput
-            id="confirmPassword"
-            name="confirmPassword"
-            label="Confirm password"
-            placeholder="••••••••"
-            autoComplete="new-password"
-            required
-            disabled={isSubmitting}
-            value={values.confirmPassword}
-            onChange={handleChange("confirmPassword")}
-            onBlur={handleBlur("confirmPassword")}
-            error={fieldErrors.confirmPassword}
-            isValid={isFieldValid("confirmPassword")}
-          />
-        </div>
+        <PasswordInput
+          id="confirmPassword"
+          name="confirmPassword"
+          label="Confirm password"
+          placeholder="Re-enter your password"
+          autoComplete="new-password"
+          required
+          disabled={isSubmitting}
+          value={values.confirmPassword}
+          onChange={handleChange("confirmPassword")}
+          onBlur={handleBlur("confirmPassword")}
+          error={fieldErrors.confirmPassword}
+          isValid={isFieldValid("confirmPassword")}
+        />
 
         <Checkbox
           id="acceptTerms"
